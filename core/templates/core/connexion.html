@@ -1,0 +1,13 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 60px auto;">
+    <h2>Connexion — Espace soignant</h2>
+    {% if erreur %}<p style="color: red;">{{ erreur }}</p>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <p><input type="text" name="username" placeholder="Identifiant" style="width: 100%; padding: 8px;" required></p>
+        <p><input type="password" name="password" placeholder="Mot de passe" style="width: 100%; padding: 8px;" required></p>
+        <button type="submit" style="background: #d63384; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">Se connecter</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<p><a href="{% url 'detail_patiente' rdv.patiente.id %}">&larr; Retour au profil</a></p>
+
+<div class="card">
+    <h2>Modifier le rendez-vous — {{ rdv.patiente.nom }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label>Type de consultation</label><br>
+            <input type="text" name="type_consultation" value="{{ rdv.type_consultation }}" style="width: 100%; padding: 8px;" required>
+        </p>
+        <p>
+            <label>Date</label><br>
+            <input type="date" name="date" value="{{ rdv.date|date:'Y-m-d' }}" style="width: 100%; padding: 8px;" required>
+        </p>
+        <p>
+            <label>Heure</label><br>
+            <input type="time" name="heure" value="{{ rdv.date|date:'H:i' }}" style="width: 100%; padding: 8px;" required>
+        </p>
+        <button type="submit" style="background: #d63384; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+            Enregistrer les modifications
+        </button>
+    </form>
+</div>
+
+{% endblock %}

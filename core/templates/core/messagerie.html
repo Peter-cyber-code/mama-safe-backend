@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<p><a href="{% url 'detail_patiente' patiente.id %}">&larr; Retour au profil</a></p>
+
+<div class="card">
+    <h2>Messagerie — {{ patiente.nom }}</h2>
+    {% if patiente.haut_risque %}
+        <p><span class="badge badge-critique">HAUT RISQUE — Surveillance renforcée</span></p>
+    {% endif %}
+
+    <div style="max-height: 400px; overflow-y: auto; margin-bottom: 1rem; padding: 1rem; background: #f9f9f9; border-radius: 6px;">
+        {% for message in messages %}
+            <div style="margin-bottom: 0.8rem; padding: 0.6rem; border-radius: 6px; background: #e0f0ff;">
+                <strong>{% if message.expediteur == 'patiente' %}{{ patiente.nom }}{% else %}Soignant{% endif %}</strong>
+                {% if message.urgent %}<span class="badge badge-critique">URGENT</span>{% endif %}
+                <p style="margin: 0.3rem 0 0 0;">{{ message.contenu }}</p>
+                <small style="color: #888;">{{ message.timestamp|date:"d/m/Y H:i" }}</small>
+            </div>
+        {% empty %}
+            <p>Aucun message pour l'instant.</p>
+        {% endfor %}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <textarea name="contenu" rows="3" style="width: 100%; padding: 0.5rem;" placeholder="Écrire une réponse..." required></textarea>
+        <br><br>
+        <button type="submit" style="background: #d63384; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 6px; cursor: pointer;">Envoyer</button>
+    </form>
+</div>
+
+{% endblock %}

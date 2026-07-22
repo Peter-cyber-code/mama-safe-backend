@@ -1,0 +1,99 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<p><a href="{% url 'dashboard' %}">&larr; Retour au dashboard</a></p>
+
+<div class="card">
+    <h2>{{ patiente.nom }}</h2>
+    <p>Âge : {{ patiente.age }} ans | Semaine de grossesse : {{ patiente.semaine_grossesse }} | Centre : {{ patiente.centre_sante }}</p>
+    <p>Contact urgence : {{ patiente.contact_urgence }}</p>
+</div>
+<p>
+    <a href="{% url 'messagerie_patiente' patiente.id %}">💬 Ouvrir la messagerie</a>
+        &nbsp;|&nbsp;
+
+    <a href="{% url 'basculer_haut_risque' patiente.id %}">
+        {% if patiente.haut_risque %}Retirer de "haut risque"{% else %}Marquer "haut risque"{% endif %}
+    </a>
+</p>
+<p>
+    <a href="{% url 'modifier_patiente' patiente.id %}">✏️ Modifier la fiche</a>
+    &nbsp;|&nbsp;
+    <a href="{% url 'supprimer_patiente' patiente.id %}" onclick="return confirm('Supprimer définitivement cette patiente ?');">🗑️ Supprimer</a>
+</p>
+<div class="card">
+    <h3>Rendez-vous</h3>
+    <p><a href="{% url 'ajouter_rendezvous' patiente.id %}">+ Planifier un rendez-vous</a></p>
+    {% if patiente.rendezvous.all %}
+    <table>
+        <tr><th>Type</th><th>Date</th><th>Rappel envoyé</th></tr>
+        {% for rdv in patiente.rendezvous.all %}
+        <tr>
+            <td>{{ rdv.type_consultation }}</td>
+            <td>{{ rdv.date|date:"d/m/Y H:i" }}</td>
+            <td>{% if rdv.rappel_envoye %}Oui{% else %}Non{% endif %}</td>
+            <td>
+                <a href="{% url 'modifier_rendezvous' rdv.id %}">Modifier</a>
+                &nbsp;|&nbsp;
+                <a href="{% url 'supprimer_rendezvous' rdv.id %}" onclick="return confirm('Supprimer ce rendez-vous ?');">Supprimer</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>Aucun rendez-vous programmé.</p>
+    {% endif %}
+</div>
+{% if patiente.haut_risque %}
+    <span class="badge badge-critique">HAUT RISQUE</span>
+{% endif %}
+<div class="card">
+    <h3>Alertes</h3>
+    <table>
+        <tr><th>Type</th><th>Niveau</th><th>Date</th><th>Statut</th></tr>
+        {% for alerte in alertes %}
+        <tr>
+            <td>{{ alerte.type_alerte }}</td>
+            <td><span class="badge badge-{{ alerte.niveau }}">{{ alerte.niveau }}</span></td>
+            <td>{{ alerte.timestamp|date:"d/m/Y H:i" }}</td>
+            <td>{% if alerte.traitee %}Traitée{% else %}En attente{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h3>Dernières mesures</h3>
+    <table>
+        <tr><th>Température</th><th>Fréquence cardiaque</th><th>Mouvement</th><th>Date</th></tr>
+        {% for mesure in mesures %}
+        <tr>
+            <td>{{ mesure.temperature }} °C</td>
+            <td>{{ mesure.frequence_cardiaque }} bpm</td>
+            <td>{% if mesure.mouvement %}Oui{% else %}Non{% endif %}</td>
+            <td>{{ mesure.timestamp|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+<div class="card">
+    <h3>Messages éducatifs reçus</h3>
+    {% if messages_educatifs %}
+    <table>
+        <tr><th>Contenu</th><th>Semaine ciblée</th><th>Date d'envoi</th></tr>
+        {% for me in messages_educatifs %}
+        <tr>
+            <td>{{ me.message.contenu }}</td>
+            <td>{{ me.message.semaine_grossesse_cible }}</td>
+            <td>{{ me.date_envoi|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>Aucun message éducatif envoyé pour l'instant.</p>
+    {% endif %}
+</div>
+<script>
+    setTimeout(() => { window.location.reload(); }, 30000);
+</script>
+{% endblock %}

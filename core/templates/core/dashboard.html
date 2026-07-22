@@ -1,0 +1,106 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div class="card">
+    <p>Connecté en tant que : <strong>{{ medecin.nom|default:request.user.username }}</strong>
+       &nbsp;|&nbsp; <a href="{% url 'deconnexion_soignant' %}">Se déconnecter</a></p>
+</div>
+
+<div class="card">
+    <h3>Filtrer par médecin</h3>
+    <a href="{% url 'dashboard' %}" style="margin-right: 10px; {% if not medecin_selectionne %}font-weight: bold;{% endif %}">Tous</a>
+    {% for m in medecins %}
+        <a href="?medecin={{ m.id }}" style="margin-right: 10px; {% if medecin_selectionne == m.id %}font-weight: bold;{% endif %}">
+            {{ m.nom }} ({{ m.centre_sante }})
+        </a>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h2>Messages non lus ({{ nombre_messages_non_lus }})</h2>
+    {% if messages_non_lus %}
+    <table>
+        <tr><th>Patiente</th><th>Message</th><th>Urgent</th><th>Date</th></tr>
+        {% for m in messages_non_lus %}
+        <tr style="{% if m.urgent %}background: #ffe0e0;{% endif %}">
+            <td>
+                <a href="{% url 'messagerie_patiente' m.patiente.id %}" style="{% if m.urgent %}color: red; font-weight: bold;{% endif %}">
+                    {{ m.patiente.nom }}
+                </a>
+            </td>
+            <td>{{ m.contenu|truncatewords:10 }}</td>
+            <td>{% if m.urgent %}⚠️ URGENT{% endif %}</td>
+            <td>{{ m.timestamp|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>Aucun message non lu.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Rendez-vous à venir (10 prochains jours)</h2>
+    {% if rdv_proches %}
+    <ul>
+        {% for rdv in rdv_proches %}
+        <li>
+            Vous avez un rendez-vous avec <strong>{{ rdv.patiente.nom }}</strong>
+            le {{ rdv.date|date:"d/m/Y à H:i" }}
+            ({{ rdv.type_consultation }})
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>Aucun rendez-vous dans les 10 prochains jours.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Alertes actives ({{ nombre_alertes }})</h2>
+    {% if alertes_actives %}
+    <table>
+        <tr><th>Patiente</th><th>Type</th><th>Niveau</th><th>Date</th><th>Action</th></tr>
+        {% for alerte in alertes_actives %}
+        <tr>
+            <td><a href="{% url 'detail_patiente' alerte.patiente.id %}">{{ alerte.patiente.nom }}</a></td>
+            <td>{{ alerte.type_alerte }}</td>
+            <td><span class="badge badge-{{ alerte.niveau }}">{{ alerte.niveau }}</span></td>
+            <td>{{ alerte.timestamp|date:"d/m/Y H:i" }}</td>
+            <td><a href="{% url 'marquer_alerte_traitee' alerte.id %}">Marquer traitée</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>Aucune alerte active.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Patientes suivies</h2>
+    <p><a href="{% url 'ajouter_patiente' %}" style="background: #d63384; color: white; padding: 8px 16px; border-radius: 6px; text-decoration: none;">+ Ajouter une patiente</a></p>
+    <table>
+        <tr><th>Nom</th><th>Âge</th><th>Semaine de grossesse</th><th>Centre de santé</th><th>Médecin</th><th></th></tr>
+        {% for patiente in patientes %}
+        <tr>
+            <td>
+                <a href="{% url 'detail_patiente' patiente.id %}" style="{% if patiente.haut_risque %}color: red; font-weight: bold;{% endif %}">
+                    {{ patiente.nom }}
+                </a>
+                {% if patiente.haut_risque %}<span class="badge badge-critique">RISQUE</span>{% endif %}
+            </td>
+            <td>{{ patiente.age }}</td>
+            <td>{{ patiente.semaine_grossesse }}</td>
+            <td>{{ patiente.centre_sante }}</td>
+            <td>{{ patiente.medecin.nom|default:"Non assigné" }}</td>
+            <td><a href="{% url 'detail_patiente' patiente.id %}">Voir détails</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<script>
+    setTimeout(() => { window.location.reload(); }, 30000);
+</script>
+
+{% endblock %}

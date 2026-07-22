@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<p><a href="{% url 'detail_patiente' patiente.id %}">&larr; Retour au profil</a></p>
+
+<div class="card">
+    <h2>Planifier un rendez-vous — {{ patiente.nom }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label>Type de consultation</label><br>
+            <input type="text" name="type_consultation" style="width: 100%; padding: 8px;"
+                   placeholder="Ex: Consultation prénatale de routine" required>
+        </p>
+        <p>
+            <label>Date</label><br>
+            <input type="date" name="date" style="width: 100%; padding: 8px;" required>
+        </p>
+        <p>
+            <label>Heure</label><br>
+            <input type="time" name="heure" style="width: 100%; padding: 8px;" required>
+        </p>
+        <button type="submit" style="background: #d63384; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+            Enregistrer le rendez-vous
+        </button>
+    </form>
+</div>
+
+{% endblock %}

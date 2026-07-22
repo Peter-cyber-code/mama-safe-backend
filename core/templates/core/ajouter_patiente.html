@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<p><a href="{% url 'dashboard' %}">&larr; Retour au dashboard</a></p>
+
+<div class="card">
+    <h2>Ajouter une nouvelle patiente</h2>
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label>Nom complet</label><br>
+            <input type="text" name="nom" style="width: 100%; padding: 8px;" required>
+        </p>
+        <p>
+            <label>Téléphone (identifiant de connexion)</label><br>
+            <input type="text" name="telephone" style="width: 100%; padding: 8px;" required>
+        </p>
+        <p>
+            <label>Code PIN</label><br>
+            <input type="text" name="code_pin" style="width: 100%; padding: 8px;" required>
+        </p>
+        <p>
+            <label>Âge</label><br>
+            <input type="number" name="age" style="width: 100%; padding: 8px;" required>
+        </p>
+        <p>
+            <label>Semaine de grossesse</label><br>
+            <input type="number" name="semaine_grossesse" style="width: 100%; padding: 8px;" required>
+        </p>
+        <p>
+            <label>Centre de santé</label><br>
+            <input type="text" name="centre_sante" style="width: 100%; padding: 8px;">
+        </p>
+        <p>
+            <label>Contact urgence</label><br>
+            <input type="text" name="contact_urgence" style="width: 100%; padding: 8px;">
+        </p>
+        <p>
+            <label>Sage-femme assignée</label><br>
+            <select name="medecin" style="width: 100%; padding: 8px;">
+                <option value="">-- Non assignée --</option>
+                {% for m in medecins %}
+                <option value="{{ m.id }}">{{ m.nom }} ({{ m.centre_sante }})</option>
+                {% endfor %}
+            </select>
+        </p>
+        <button type="submit" style="background: #d63384; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+            Enregistrer la patiente
+        </button>
+    </form>
+</div>
+
+{% endblock %}

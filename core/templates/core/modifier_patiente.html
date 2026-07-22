@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<p><a href="{% url 'detail_patiente' patiente.id %}">&larr; Retour au profil</a></p>
+
+<div class="card">
+    <h2>Modifier — {{ patiente.nom }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        <p><label>Nom complet</label><br>
+        <input type="text" name="nom" value="{{ patiente.nom }}" style="width: 100%; padding: 8px;" required></p>
+
+        <p><label>Téléphone</label><br>
+        <input type="text" name="telephone" value="{{ patiente.telephone }}" style="width: 100%; padding: 8px;" required></p>
+
+        <p><label>Code PIN</label><br>
+        <input type="text" name="code_pin" value="{{ patiente.code_pin }}" style="width: 100%; padding: 8px;" required></p>
+
+        <p><label>Âge</label><br>
+        <input type="number" name="age" value="{{ patiente.age }}" style="width: 100%; padding: 8px;" required></p>
+
+        <p><label>Semaine de grossesse</label><br>
+        <input type="number" name="semaine_grossesse" value="{{ patiente.semaine_grossesse }}" style="width: 100%; padding: 8px;" required></p>
+
+        <p><label>Centre de santé</label><br>
+        <input type="text" name="centre_sante" value="{{ patiente.centre_sante }}" style="width: 100%; padding: 8px;"></p>
+
+        <p><label>Contact urgence</label><br>
+        <input type="text" name="contact_urgence" value="{{ patiente.contact_urgence }}" style="width: 100%; padding: 8px;"></p>
+
+        <p><label>Sage-femme assignée</label><br>
+        <select name="medecin" style="width: 100%; padding: 8px;">
+            <option value="">-- Non assignée --</option>
+            {% for m in medecins %}
+            <option value="{{ m.id }}" {% if patiente.medecin_id == m.id %}selected{% endif %}>{{ m.nom }}</option>
+            {% endfor %}
+        </select></p>
+
+        <button type="submit" style="background: #d63384; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+            Enregistrer
+        </button>
+    </form>
+</div>
+
+{% endblock %}
